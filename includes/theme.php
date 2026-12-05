@@ -19,6 +19,9 @@ add_action( 'wp_enqueue_scripts', function () {
 
 add_filter( 'body_class', function ( $c ) {
 	$c[] = 'bo-themed';
+	if ( is_page() && (int) get_queried_object_id() === bo_page_id( 'login' ) ) {
+		$c[] = 'bo-is-login';
+	}
 	return $c;
 } );
 

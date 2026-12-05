@@ -188,8 +188,8 @@ details[open] summary { margin-bottom: .6rem; }
 .bo-footer-note { max-width: 46rem; }
 
 /* Startseite = Login: Seitentitel ausblenden */
-body.home .entry-header, body.bo-themed.page-template-default.home .entry-title { display: none !important; }
-body.home .bo-hero2 { padding-top: 3rem; }
+body.home .entry-header, body.bo-is-login .entry-header { display: none !important; }
+body.home .bo-hero2, body.bo-is-login .bo-hero2 { padding-top: 3rem; }
 
 /* WordPress-Standardlogin (Passwort vergessen / zurücksetzen) */
 body.login { background: var(--bt-bg) !important; }
