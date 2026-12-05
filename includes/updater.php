@@ -17,6 +17,9 @@ if ( ! defined( 'BO_UPDATE_BRANCH' ) ) {
 }
 
 function bo_remote_version() {
+	if ( is_admin() && ! empty( $_GET['force-check'] ) ) {
+		delete_transient( 'bo_remote_version' );
+	}
 	$cached = get_transient( 'bo_remote_version' );
 	if ( false !== $cached ) {
 		return $cached;
@@ -29,7 +32,7 @@ function bo_remote_version() {
 			$ver = $m[1];
 		}
 	}
-	set_transient( 'bo_remote_version', $ver, $ver ? HOUR_IN_SECONDS : 15 * MINUTE_IN_SECONDS );
+	set_transient( 'bo_remote_version', $ver, $ver ? 15 * MINUTE_IN_SECONDS : 5 * MINUTE_IN_SECONDS );
 	return $ver;
 }
 
