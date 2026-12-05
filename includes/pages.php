@@ -32,7 +32,7 @@ function bo_landing_sections() {
 
 	$o .= '<section class="bo-numbered" id="ueber"><p class="bo-eyebrow2">03 | Dahinter</p>';
 	$o .= '<h2>Alexander Korn, <em>Portfoliomanager</em>.</h2>';
-	$o .= '<p class="bo-lead2">Portfoliomanager bei UV Finanz, einem Family Office für Familien und Unternehmer. Seit über 30 Jahren an den Börsen, mit einem trendfolgenden Ansatz aus relativer Stärke und Sektorrotation.</p></section>';
+	$o .= '<p class="bo-lead2">Portfoliomanager und Gesellschafter der UV Unternehmervermögen in Rosenheim. Seit über 30 Jahren an den Börsen, mit einem trendfolgenden Ansatz aus relativer Stärke und Sektorrotation. Diese Website betreibe ich privat.</p></section>';
 
 	if ( $mail ) {
 		$o .= '<section class="bo-numbered"><p class="bo-eyebrow2">04 | Zugang</p><h2>Noch kein <em>Zugang</em>?</h2>';
