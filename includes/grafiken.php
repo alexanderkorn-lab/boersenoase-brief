@@ -246,7 +246,7 @@ add_shortcode( 'bo_treffer', function () {
 		$o .= '<p class="bo-hit-s">' . $link . '</p></article>';
 	}
 	$o .= '</div>';
-	$o .= '<div class="bo-hit-miss"><h3>Auch das gehört dazu</h3><p>Diese Auswahl zeigt Treffer. Darunter steht die Gesamtstatistik aller prüfbaren Kursaussagen, auch der Fehlschläge, mit den Berichten, in denen ich meine Einschätzung angepasst habe.</p></div>';
+	$o .= '<div class="bo-hit-miss"><h3>Auch das gehört dazu</h3><p>Diese Auswahl zeigt Treffer. Darunter steht die Gesamtstatistik aller prüfbaren Kursaussagen, auch der Fehleinschätzungen, und wie schnell ich sie korrigiert habe.</p></div>';
 	$o .= '<p class="bo-muted">Auswahl aus den Wochenberichten, nicht repräsentativ für alle Einschätzungen. Kursdaten: S&amp;P 500, Wochenschlusskurse (TradingView). Die Wertentwicklung der Vergangenheit ist kein verlässlicher Indikator für die Zukunft. Keine Anlageberatung.</p>';
 	return $o;
 } );
@@ -362,6 +362,29 @@ function bo_chart_geschichte( $g ) {
 	return $o . '</svg>';
 }
 
+
+function bo_chart_episoden( $eps ) {
+	$w = 640; $row = 34; $left = 250; $pr = 60; $h = 26 + count( $eps ) * $row + 22;
+	$max = 100;
+	$xs  = function ( $t ) use ( $w, $left, $pr, $max ) {
+		return $left + min( $t, $max ) / $max * ( $w - $left - $pr );
+	};
+	$font = ' font-family="system-ui,sans-serif"';
+	$o = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Tage von der Einschätzung bis zur Anpassung je Episode" xmlns="http://www.w3.org/2000/svg">';
+	$x56 = round( $xs( 56 ), 1 );
+	$o  .= '<line x1="' . $x56 . '" x2="' . $x56 . '" y1="14" y2="' . ( $h - 20 ) . '" stroke="#f2c14e" stroke-dasharray="4 4" stroke-opacity=".8"/>';
+	$o  .= '<text x="' . $x56 . '" y="10" text-anchor="middle" font-size="11" fill="#f2c14e"' . $font . '>8 Wochen</text>';
+	foreach ( $eps as $i => $e ) {
+		$y   = 26 + $i * $row;
+		$bw  = max( 4, $xs( $e['tage'] ) - $left );
+		$col = $e['tage'] <= 56 ? '#4ade80' : '#f2c14e';
+		$o  .= '<text x="' . ( $left - 10 ) . '" y="' . ( $y + 16 ) . '" text-anchor="end" font-size="12" fill="#d3dbd8"' . $font . '>' . esc_html( $e['titel'] ) . '</text>';
+		$o  .= '<rect x="' . $left . '" y="' . $y . '" width="' . round( $bw, 1 ) . '" height="22" rx="5" fill="' . $col . '" fill-opacity=".9"/>';
+		$o  .= '<text x="' . round( $left + $bw + 8, 1 ) . '" y="' . ( $y + 16 ) . '" font-size="12" fill="#fff"' . $font . '>' . (int) $e['tage'] . ' Tage</text>';
+	}
+	return $o . '</svg>';
+}
+
 add_shortcode( 'bo_trefferquote', function () {
 	$d = bo_prognosen();
 	if ( empty( $d['calls'] ) ) {
@@ -387,10 +410,10 @@ add_shortcode( 'bo_trefferquote', function () {
 	$o .= '<div class="bo-kpi"><strong>' . (int) $z['n'] . '</strong><span>geprüfte Kursaussagen zum S&amp;P 500</span></div>';
 	$o .= '<div class="bo-kpi"><strong>' . (int) $z['Treffer'] . '</strong><span>Treffer (' . $quote . ' Prozent)</span></div>';
 	$o .= '<div class="bo-kpi"><strong>' . (int) $z['knapp'] . '</strong><span>knapp verfehlt (bis 1,5 Prozent)</span></div>';
-	$o .= '<div class="bo-kpi"><strong>' . (int) $z['Fehlschlag'] . '</strong><span>Fehlschläge</span></div>';
+	$o .= '<div class="bo-kpi"><strong>' . (int) $z['Fehlschlag'] . '</strong><span>Fehleinschätzungen</span></div>';
 	$o .= '</div>';
 	$o .= '<figure class="bo-fig bo-bars">' . bo_balken( $z, 'Alle' ) . bo_balken( $auf, 'Ziele nach oben' ) . bo_balken( $ab, 'Korrekturziele nach unten' ) . bo_balken( $zo, 'Zielzonen (8 Wochen)' ) . bo_balken( $zi, 'Kurs- und Jahresziele' );
-	$o .= '<figcaption><span class="bo-dot" style="background:#4ade80"></span> Treffer &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> knapp &nbsp; <span class="bo-dot" style="background:#f0645a"></span> Fehlschlag</figcaption></figure>';
+	$o .= '<figcaption><span class="bo-dot" style="background:#4ade80"></span> Treffer &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> knapp &nbsp; <span class="bo-dot" style="background:#f0645a"></span> Ziel verfehlt</figcaption></figure>';
 
 	// Befunde, ausschließlich aus den Daten abgeleitet
 	$abm = array();
@@ -411,15 +434,39 @@ add_shortcode( 'bo_trefferquote', function () {
 	$z3  = bo_prognose_zaehlen( $gew, 3 );
 	$o  .= '<div class="bo-finds"><h3>Was die Zahlen zeigen</h3><ul>';
 	$o  .= '<li><strong>Ziele nach oben treffen besser als Korrekturziele:</strong> ' . (int) $auf['Treffer'] . ' von ' . (int) $auf['n'] . ' Aufwärtszielen wurden erreicht, bei den Korrekturzielen waren es ' . (int) $ab['Treffer'] . ' von ' . (int) $ab['n'] . '. In Aufwärtstrends habe ich Rücksetzer also häufiger tiefer erwartet, als sie kamen.</li>';
-	$o  .= '<li><strong>Verfehlt heißt oft: knapp daneben.</strong> Im Median lagen die Fehlschläge ' . bo_de( $med, 1 ) . ' Prozent vom Ziel entfernt. Mit einer Toleranz von 3 Prozent statt 1,5 Prozent wären es ' . (int) ( $z3['Treffer'] + $z3['knapp'] ) . ' von ' . (int) $z3['n'] . ' Treffern oder knappen Fällen, ohne jede Toleranz ' . (int) $z0['Treffer'] . ' von ' . (int) $z0['n'] . '.</li>';
+	$o  .= '<li><strong>Verfehlt heißt oft: knapp daneben.</strong> Im Median lagen die Fehleinschätzungen ' . bo_de( $med, 1 ) . ' Prozent vom Ziel entfernt. Mit einer Toleranz von 3 Prozent statt 1,5 Prozent wären es ' . (int) ( $z3['Treffer'] + $z3['knapp'] ) . ' von ' . (int) $z3['n'] . ' Treffern oder knappen Fällen, ohne jede Toleranz ' . (int) $z0['Treffer'] . ' von ' . (int) $z0['n'] . '.</li>';
 	if ( $spaeter ) {
-		$o .= '<li><strong>Manche Ziele kamen später:</strong> ' . count( $spaeter ) . ' der ' . (int) $z['Fehlschlag'] . ' Fehlschläge wurden nach dem Prüfzeitraum doch noch erreicht, nach ' . min( $weeks ) . ' bis ' . max( $weeks ) . ' Wochen. Ein verspätetes Ziel zählt hier trotzdem als verfehlt.</li>';
+		$o .= '<li><strong>Manche Ziele kamen später:</strong> ' . count( $spaeter ) . ' der ' . (int) $z['Fehlschlag'] . ' Fehleinschätzungen wurden nach dem Prüfzeitraum doch noch erreicht, nach ' . min( $weeks ) . ' bis ' . max( $weeks ) . ' Wochen. Ein verspätetes Ziel zählt hier trotzdem als verfehlt.</li>';
 	}
 	$o .= '</ul></div>';
 
+
+	// Korrekturzeit
+	if ( ! empty( $d['episoden'] ) ) {
+		$tage = array();
+		foreach ( $d['episoden'] as $e ) {
+			$tage[] = (int) $e['tage'];
+		}
+		sort( $tage );
+		$n   = count( $tage );
+		$med = $n % 2 ? $tage[ ( $n - 1 ) / 2 ] : ( $tage[ $n / 2 - 1 ] + $tage[ $n / 2 ] ) / 2;
+		$ok  = count( array_filter( $tage, function ( $t ) { return $t <= 56; } ) );
+		$o  .= '<h2>Wie schnell ich Fehleinschätzungen korrigiere</h2>';
+		$o  .= '<p>Eine Einschätzung kann falsch sein, weil sich der Markt anders entwickelt. Entscheidend ist, wie lange ich daran festhalte. Gemessen wird die Zeit vom Bericht mit der Einschätzung bis zum Bericht, in dem ich sie geändert habe.</p>';
+		$o  .= '<div class="bo-kpis"><div class="bo-kpi"><strong>' . (int) $n . '</strong><span>Episoden mit Anpassung</span></div><div class="bo-kpi"><strong>' . (int) $ok . ' von ' . (int) $n . '</strong><span>innerhalb von 8 Wochen angepasst</span></div><div class="bo-kpi"><strong>' . bo_de( $med ) . '</strong><span>Tage im Median bis zur Anpassung</span></div><div class="bo-kpi"><strong>' . (int) max( $tage ) . '</strong><span>Tage im längsten Fall</span></div></div>';
+		$o  .= '<figure class="bo-fig">' . bo_chart_episoden( $d['episoden'] ) . '<figcaption>Grün: innerhalb von 8 Wochen angepasst. Gelb: länger.</figcaption></figure>';
+		if ( ! empty( $d['szenarien_ohne_korrektur'] ) ) {
+			$o .= '<div class="bo-finds"><h3>Fälle ohne Korrekturbedarf</h3><p>Nicht jede verfehlte Marke war eine Fehleinschätzung der Richtung. Diese vier Fälle sind nicht in der Zeitauswertung.</p><ul>';
+			foreach ( $d['szenarien_ohne_korrektur'] as $x ) {
+				$o .= '<li><strong>' . esc_html( $x['titel'] ) . ':</strong> ' . esc_html( $x['text'] ) . '</li>';
+			}
+			$o .= '</ul></div>';
+		}
+	}
+
 	// Geschichten
-	$o .= '<h2>Fehlschläge und wann ich sie angepasst habe</h2>';
-	$o .= '<p>Vier Beispiele, in denen mein Ziel nicht erreicht wurde. Rot ist meine Einschätzung, blau der spätere Bericht, in dem ich sie angepasst oder eingeordnet habe, weiß der tatsächliche Extremwert.</p>';
+	$o .= '<h2>Vier Fälle im Detail</h2>';
+	$o .= '<p>Vier Beispiele, in denen sich der Markt anders entwickelte als von mir erwartet. Rot ist meine Einschätzung, blau der spätere Bericht, in dem ich sie angepasst oder eingeordnet habe, weiß der tatsächliche Extremwert.</p>';
 	$o .= '<div class="bo-hits bo-miss-grid">';
 	foreach ( $d['geschichten'] as $g ) {
 		$o .= '<article class="bo-hit bo-miss"><p class="bo-eyebrow2">' . esc_html( $g['von'] . ' bis ' . $g['bis'] ) . '</p><h3>' . esc_html( $g['titel'] ) . '</h3>';
@@ -448,7 +495,7 @@ add_shortcode( 'bo_trefferquote', function () {
 		if ( 'Treffer' === $stat && ! empty( $c['erreicht'] ) ) {
 			$erg = 'Treffer, erreicht ' . $c['erreicht'];
 		} elseif ( isset( $c['verfehlt_pct'] ) ) {
-			$erg = $stat . ': Extremwert ' . bo_de( $c['extrem'] ) . ' (' . bo_de( $c['verfehlt_pct'], 1 ) . ' Prozent vom Ziel)';
+			$erg = ( 'Fehlschlag' === $stat ? 'Ziel verfehlt' : $stat ) . ': Extremwert ' . bo_de( $c['extrem'] ) . ' (' . bo_de( $c['verfehlt_pct'], 1 ) . ' Prozent vom Ziel)';
 			if ( ! empty( $c['spaeter'] ) ) {
 				$erg .= ', später erreicht ' . $c['spaeter'];
 			}
