@@ -246,3 +246,26 @@ body:not(.logged-in) .bo-nav-panel { display: flex !important; width: auto; flex
 .bo-hit-miss p { margin: 0; color: #d3dbd8; }
 .post-content .bo-fig, .post-content .bo-kpis, .post-content .bo-hits, .post-content .bo-hit-miss { max-width: none; }
 @media (max-width: 820px) { .bo-kpis { grid-template-columns: repeat(2, 1fr); } .bo-hits { grid-template-columns: 1fr; } }
+
+/* ---- Trefferquote, Fehlschläge, Revisionen (1.5.0) ---- */
+.bo-bars { display: grid; gap: .9rem; }
+.bo-bar { display: grid; grid-template-columns: 210px 1fr; gap: 1rem; align-items: center; }
+.bo-bar-l strong { display: block; color: #fff; font-size: .95rem; }
+.bo-bar-l span { color: var(--bt-muted); font-size: .8rem; }
+.bo-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; vertical-align: middle; }
+.bo-finds { background: var(--bt-surface); border: 1px solid var(--bt-line); border-radius: var(--bt-radius); padding: 1.4rem 1.6rem; margin: 1.5rem 0; }
+.bo-finds h3, .bo-method h3 { margin: 0 0 .6rem; font-size: 1.1rem; }
+.bo-finds ul, .bo-method ul { margin: 0; padding-left: 1.1rem; color: #d3dbd8; }
+.bo-finds li, .bo-method li { margin: .5rem 0; }
+.bo-miss { border-color: rgba(240, 100, 90, .35); }
+.bo-hit-v { border-top: 1px solid var(--bt-line); padding-top: .7rem !important; margin-top: .6rem !important; }
+.bo-hit-v span { color: #6ea8ff !important; }
+.bo-hit-q span { color: #f0645a !important; }
+.bo-details { margin: 1rem 0; }
+.bo-details summary { cursor: pointer; color: #fff; padding: .8rem 1rem; border: 1px solid var(--bt-line); border-radius: var(--bt-radius); background: var(--bt-surface); }
+.bo-tablewrap { overflow-x: auto; margin-top: .8rem; }
+.bo-calls { width: 100%; border-collapse: collapse; font-size: .88rem; min-width: 640px; }
+.bo-calls th, .bo-calls td { padding: .55rem .7rem; border-bottom: 1px solid var(--bt-line); text-align: left; vertical-align: top; }
+.bo-res-ok { color: #4ade80; } .bo-res-mid { color: #f2c14e; } .bo-res-bad { color: #f0645a; } .bo-res-na { color: var(--bt-muted); }
+.post-content .bo-finds, .post-content .bo-details { max-width: none; }
+@media (max-width: 820px) { .bo-bar { grid-template-columns: 1fr; gap: .3rem; } }
