@@ -210,3 +210,15 @@ body.login .button-primary { background: var(--bt-accent) !important; border-col
 /* Besucher sehen nur Marke und Anmelden */
 body:not(.logged-in) .bo-nav-toggle { display: none !important; }
 body:not(.logged-in) .bo-nav-panel { display: flex !important; width: auto; flex-direction: row; padding: 0; margin-left: auto; }
+
+/* Theme-Klassen (Founder): post-header / post-title / post-content */
+.post-header { margin: 0 0 1.5rem !important; padding: 0 !important; background: transparent !important; text-align: left !important; }
+.post-title { font-family: var(--bt-font) !important; font-weight: 300 !important; text-transform: uppercase; text-align: left !important; font-size: clamp(1.9rem, 4vw, 2.9rem) !important; line-height: 1.1 !important; letter-spacing: -.005em !important; color: var(--bt-text) !important; margin: 3.5rem 0 1.2rem !important; }
+.post-content { max-width: none !important; padding: 0 !important; font-size: 1.05rem; color: #d3dbd8; }
+.post-content > p, .post-content > ul, .post-content > ol, .post-content > h2, .post-content > h3, .post-content > blockquote { max-width: 46rem; }
+.post-content p, .post-content li { color: #d3dbd8; }
+.post-content h2 { font-weight: 300 !important; text-transform: uppercase; letter-spacing: 0; font-size: 1.5rem; margin: 2.8rem 0 .8rem; }
+.post-content h3 { font-weight: 600 !important; letter-spacing: 0; font-size: 1.2rem; margin: 2rem 0 .5rem; }
+.post-content li { margin-bottom: .35rem; }
+.post-content table { width: 100%; }
+.bo-nav .bo-pill { font-size: .9rem !important; padding: .5rem 1.1rem !important; }
