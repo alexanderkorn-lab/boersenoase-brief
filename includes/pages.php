@@ -16,12 +16,12 @@ function bo_legal_link( $slug, $label ) {
 function bo_landing_sections() {
 	$mail = bo_setting( 'support_mail' );
 	$o  = '<section class="bo-numbered" id="prozess"><p class="bo-eyebrow2">01 | Prozess</p>';
-	$o .= '<h2>So entsteht eine <em>Entscheidung</em>.</h2><div class="bo-steps4">';
+	$o .= '<h2>So entsteht eine <em>Entscheidung</em>.</h2>' . do_shortcode( '[bo_grafik typ="trichter"]' ) . '<div class="bo-steps4">';
 	$o .= '<div class="bo-tile"><span class="n">SCHRITT 1</span><h3>Markt</h3><p>Drei-Trend-Matrix aus lang-, mittel- und kurzfristigem Trend. Steht die Ampel auf Rot, wird nichts Neues gekauft.</p></div>';
 	$o .= '<div class="bo-tile"><span class="n">SCHRITT 2</span><h3>Branche</h3><p>Nur Branchen mit positiver relativer Stärke kommen in die engere Wahl.</p></div>';
 	$o .= '<div class="bo-tile"><span class="n">SCHRITT 3</span><h3>Einzelwert</h3><p>Der Stage-2-Screener liefert neue Ausbrüche aus einer Basis, weltweit und branchenunabhängig.</p></div>';
 	$o .= '<div class="bo-tile"><span class="n">SCHRITT 4</span><h3>Entscheidung</h3><p>Kaufplan und Stop stehen vor dem Einstieg fest. Vermögensschutz geht vor.</p></div>';
-	$o .= '</div></section>';
+	$o .= '</div>' . do_shortcode( '[bo_grafik typ="stages"]' ) . '</section>';
 
 	$o .= '<section class="bo-numbered" id="inhalte"><p class="bo-eyebrow2">02 | Inhalte</p>';
 	$o .= '<h2>Alles, was Sie für die <em>wöchentliche Entscheidung</em> brauchen.</h2><div class="bo-steps3">';
