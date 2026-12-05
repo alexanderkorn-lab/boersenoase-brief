@@ -50,7 +50,7 @@ add_shortcode( 'bo_startseite', function () {
 		: '<a class="bo-pill" href="' . esc_url( bo_page_url( 'login' ) ) . '">Mitgliederlogin</a>' . ( $mail ? '<a class="bo-pill bo-pill-line" href="mailto:' . esc_attr( antispambot( $mail ) ) . '">Zugang anfragen</a>' : '' );
 	$o  = '<div class="bo-landing"><section class="bo-hero2" style="grid-template-columns:1fr"><div>';
 	$o .= '<p class="bo-eyebrow2">Börsenoase | Trendfolge nach Stan Weinstein</p>';
-	$o .= '<h1>Trends erkennen.<span>Vermögen schützen.</span></h1>';
+	$o .= '<h1>Trends erkennen.<span>Vermögen <strong>schützen</strong>.</span></h1>';
 	$o .= '<p class="bo-lead2">Der Börsenbrief mit nachvollziehbarem Investmentprozess: erst der Markt, dann die Branche, dann der Einzelwert. Mit klaren Regeln für Einstieg und Stop.</p>';
 	$o .= '<div class="bo-hero-cta">' . $cta . '</div></div></section>';
 	$o .= bo_landing_sections() . '</div>';

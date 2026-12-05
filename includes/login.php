@@ -130,7 +130,7 @@ add_shortcode( 'bo_login', function () {
 	ob_start();
 	echo '<div class="bo-landing"><section class="bo-hero2"><div>';
 	echo '<p class="bo-eyebrow2">Börsenoase | Trendfolge nach Stan Weinstein</p>';
-	echo '<h1>Trends erkennen.<span>Vermögen schützen.</span></h1>';
+	echo '<h1>Trends erkennen.<span>Vermögen <strong>schützen</strong>.</span></h1>';
 	echo '<p class="bo-lead2">Wöchentliche Marktampel, Branchenstärke und Einzelwert-Checks mit Kaufplan und Stop. Ein Prozess, den Sie Woche für Woche nachvollziehen können.</p>';
 	echo '<div class="bo-hero-cta"><a class="bo-pill bo-pill-light" href="#prozess">Der Prozess</a><a class="bo-pill bo-pill-line" href="#inhalte">Die Inhalte</a></div>';
 	echo '</div><div class="bo-logincard" id="login">';
