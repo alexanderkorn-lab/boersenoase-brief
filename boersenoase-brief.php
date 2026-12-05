@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Börsenoase Brief
  * Description: Geschlossener Mitgliederbereich für boersenoase.de – Login, Newsletter-Archiv, Investmentprozess und Einzelwert-Checks nach Stan Weinstein. Mit vorbereiteter Abo-Logik.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Alexander Korn
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BO_VERSION', '1.6.0' );
+define( 'BO_VERSION', '1.6.1' );
 define( 'BO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BO_URL', plugin_dir_url( __FILE__ ) );
 
