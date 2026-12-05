@@ -197,3 +197,12 @@ body.login #login h1 a { color: var(--bt-text) !important; font: 700 1.6rem var(
 body.login form { background: var(--bt-surface) !important; border: 1px solid var(--bt-line) !important; border-radius: var(--bt-radius) !important; box-shadow: none !important; }
 body.login label, body.login #nav a, body.login #backtoblog a { color: var(--bt-muted) !important; }
 body.login .button-primary { background: var(--bt-accent) !important; border-color: var(--bt-accent) !important; color: #0f171f !important; border-radius: 999px !important; }
+
+/* Lesbarkeit: Fließtext in angenehmer Zeilenlänge, Dashboards bleiben breit */
+.entry-content > p, .entry-content > ul, .entry-content > ol, .entry-content > h2, .entry-content > h3, .entry-content > blockquote { max-width: 46rem; }
+.entry-content h2 { font-weight: 300 !important; text-transform: uppercase; letter-spacing: 0; font-size: 1.5rem; }
+.entry-content h2 strong, .entry-content h2 b { font-weight: 700; }
+.entry-content h3 { font-weight: 600 !important; letter-spacing: 0; }
+.entry-header, .entry-title { text-align: left !important; }
+.entry-title { font-weight: 300 !important; text-transform: uppercase; }
+.entry-content li { margin-bottom: .35rem; }
