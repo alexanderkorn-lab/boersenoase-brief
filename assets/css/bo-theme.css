@@ -206,3 +206,7 @@ body.login .button-primary { background: var(--bt-accent) !important; border-col
 .entry-header, .entry-title { text-align: left !important; }
 .entry-title { font-weight: 300 !important; text-transform: uppercase; }
 .entry-content li { margin-bottom: .35rem; }
+
+/* Besucher sehen nur Marke und Anmelden */
+body:not(.logged-in) .bo-nav-toggle { display: none !important; }
+body:not(.logged-in) .bo-nav-panel { display: flex !important; width: auto; flex-direction: row; padding: 0; margin-left: auto; }

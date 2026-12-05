@@ -37,7 +37,7 @@ add_action( 'wp_body_open', function () {
 	echo '<input type="checkbox" id="bo-nav-check" class="bo-nav-check">';
 	echo '<label for="bo-nav-check" class="bo-nav-toggle">Menü</label>';
 	echo '<div class="bo-nav-panel">';
-	if ( $menu_id ) {
+	if ( $menu_id && is_user_logged_in() ) {
 		wp_nav_menu( array(
 			'menu'        => $menu_id,
 			'container'   => false,
