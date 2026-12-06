@@ -368,8 +368,8 @@ function bo_chart_geschichte( $g ) {
 
 
 function bo_chart_episoden( $eps, $avg ) {
-	$w = 700; $row = 34; $left = 240; $pr = 190; $h = 34 + count( $eps ) * $row + 14;
-	$max = 100; $colx = 600;
+	$w = 740; $row = 34; $left = 240; $pr = 210; $h = 34 + count( $eps ) * $row + 14;
+	$max = 100; $colx = 620;
 	$xs  = function ( $t ) use ( $w, $left, $pr, $max ) {
 		return $left + min( $t, $max ) / $max * ( $w - $left - $pr );
 	};
