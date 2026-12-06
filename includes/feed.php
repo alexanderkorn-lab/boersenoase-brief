@@ -272,7 +272,7 @@ add_shortcode( 'bo_marktampel_detail', function () {
 		return bo_marktampel_html() . '<p class="bo-muted">Noch keine automatische Auswertung eingespielt.</p>';
 	}
 	$d    = $f['data'];
-	$out  = '<div class="bo-dash">' . bo_marktampel_from_feed( $f ) . bo_feed_meta_html( $f, 9, 'Drei-Trend-Matrix' );
+	$out  = '<div class="bo-dash">' . bo_subnav( 'marktampel' ) . bo_marktampel_from_feed( $f ) . bo_feed_meta_html( $f, 9, 'Drei-Trend-Matrix' );
 	if ( $d['stand'] ) {
 		$out .= '<p class="bo-muted">' . esc_html( $d['stand'] ) . '</p>';
 	}
@@ -335,7 +335,7 @@ add_shortcode( 'bo_s2_top50', function () {
 		return '<p class="bo-muted">Noch keine Auswertung eingespielt.</p>';
 	}
 	$d   = $f['data'];
-	$out = '<div class="bo-s2">' . bo_feed_meta_html( $f, 4, 'Stage-2-Screener, Wochenschluss ' . date_i18n( 'd.m.Y', strtotime( $d['woche'] ) ) );
+	$out = '<div class="bo-s2">' . bo_subnav( 'stage-2-top-50' ) . bo_feed_meta_html( $f, 4, 'Stage-2-Screener, Wochenschluss ' . date_i18n( 'd.m.Y', strtotime( $d['woche'] ) ) );
 
 	if ( ! $d['vollstaendig'] ) {
 		$out .= '<div class="bo-notice bo-notice-err" role="alert">Der letzte Lauf war unvollständig. Einzelne Märkte fehlen möglicherweise.</div>';
@@ -520,7 +520,7 @@ add_shortcode( 'bo_tagesradar', function () {
 		return '<p class="bo-muted">Noch keine Auswertung eingespielt.</p>';
 	}
 	$d   = $f['data'];
-	$out = '<div class="bo-dash">' . bo_feed_meta_html( $f, 5, 'Tagesradar, Handelstag ' . date_i18n( 'd.m.Y', strtotime( $d['datum'] ) ) );
+	$out = '<div class="bo-dash">' . bo_subnav( 'tagesradar' ) . bo_feed_meta_html( $f, 5, 'Tagesradar, Handelstag ' . date_i18n( 'd.m.Y', strtotime( $d['datum'] ) ) );
 	if ( 'ok' !== $d['status'] ) {
 		$out .= '<div class="bo-notice bo-notice-err" role="alert">Der letzte Lauf war nicht vollständig. Die Angaben sind mit Vorsicht zu lesen.</div>';
 	}
@@ -557,4 +557,166 @@ add_shortcode( 'bo_tagesradar', function () {
 	}
 	$out .= '<aside class="bo-disclaimer"><p>Ergebnis eines regelbasierten Screenings. Es ist keine Kauf- oder Verkaufsempfehlung und keine Anlageberatung. Vor jeder Entscheidung folgt der Einzelcheck nach Markt, Branche und Aktie. Tageswerte sind vorläufig bis zum Wochenschluss.</p></aside>';
 	return $out . '</div>';
+} );
+
+
+/* ------------------------------------------------------------------
+ * Navigation und Tagesübersicht der Live-Auswertungen
+ * ------------------------------------------------------------------ */
+
+function bo_live_bereiche() {
+	return array(
+		'uebersicht'     => 'Übersicht',
+		'marktampel'     => 'Marktampel',
+		'stage-2-top-50' => 'Stage-2-Top-50',
+		'tagesradar'     => 'Tagesradar',
+		'trading'        => 'Trading',
+	);
+}
+
+function bo_subnav( $aktiv ) {
+	$h = '<nav class="bo-subnav" aria-label="Auswertungen">';
+	foreach ( bo_live_bereiche() as $slug => $label ) {
+		$h .= '<a href="' . esc_url( bo_page_url( $slug ) ) . '"' . ( $slug === $aktiv ? ' class="is-active" aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+	}
+	return $h . '</nav>';
+}
+
+/* ------------------------------------------------------------------
+ * Weinstein Trading (trading.json)
+ * ------------------------------------------------------------------ */
+
+function bo_feed_clean_trading( $d ) {
+	$stand = bo_f_date( isset( $d['stand'] ) ? $d['stand'] : '' );
+	if ( '' === $stand ) {
+		return new WP_Error( 'bo_feed', 'Feld "stand" fehlt oder ist ungültig.' );
+	}
+	if ( empty( $d['fenster'] ) || ! is_array( $d['fenster'] ) || empty( $d['fenster']['status'] ) ) {
+		return new WP_Error( 'bo_feed', 'Feld "fenster" fehlt.' );
+	}
+	$fn = array( 'qqq_schluss', 'qqq_stop', 'qqq_tief20', 'qqq_sma50', 'qqq_sma200', 'qqq_erholungshoch', 'qqq_ruecksetzer', 'abstand_tief', 'abstand_sma50', 'abstand_sma200', 'n', 'ueber50', 'ueber200', 'stage4', 'ausverkauf', 'an200' );
+	$f  = array( 'status' => bo_f_str( $d['fenster']['status'], 20 ) );
+	foreach ( $fn as $k ) {
+		$f[ $k ] = bo_f_num( isset( $d['fenster'][ $k ] ) ? $d['fenster'][ $k ] : null );
+	}
+	$out = array( 'stand' => $stand, 'fenster' => $f, 'gruende' => array(), 'markt' => array(), 'kandidaten' => array() );
+	foreach ( array_slice( isset( $d['gruende'] ) && is_array( $d['gruende'] ) ? $d['gruende'] : array(), 0, 12 ) as $g ) {
+		$out['gruende'][] = bo_f_str( $g, 260 );
+	}
+	foreach ( array_slice( isset( $d['markt'] ) && is_array( $d['markt'] ) ? $d['markt'] : array(), 0, 12 ) as $m ) {
+		if ( ! is_array( $m ) || empty( $m['ticker'] ) ) {
+			continue;
+		}
+		$out['markt'][] = array(
+			'ticker' => bo_f_str( $m['ticker'], 12 ),
+			'name'   => bo_f_str( isset( $m['name'] ) ? $m['name'] : '', 60 ),
+			'schluss' => bo_f_num( isset( $m['schluss'] ) ? $m['schluss'] : null ),
+			'stage'  => bo_f_str( isset( $m['stage'] ) ? $m['stage'] : '', 12 ),
+			'rsi'    => bo_f_num( isset( $m['rsi'] ) ? $m['rsi'] : null ),
+			'abstand_sma50'  => bo_f_num( isset( $m['abstand_sma50'] ) ? $m['abstand_sma50'] : null ),
+			'abstand_sma200' => bo_f_num( isset( $m['abstand_sma200'] ) ? $m['abstand_sma200'] : null ),
+			'stop_3t' => bo_f_num( isset( $m['stop_3t'] ) ? $m['stop_3t'] : null ),
+		);
+	}
+	foreach ( array_slice( isset( $d['kandidaten'] ) && is_array( $d['kandidaten'] ) ? $d['kandidaten'] : array(), 0, 30 ) as $k ) {
+		if ( ! is_array( $k ) || empty( $k['ticker'] ) ) {
+			continue;
+		}
+		$out['kandidaten'][] = array(
+			'ticker' => bo_f_str( $k['ticker'], 12 ),
+			'name'   => bo_f_str( isset( $k['name'] ) ? $k['name'] : '', 60 ),
+			'typ'    => bo_f_enum( isset( $k['typ'] ) ? $k['typ'] : '', array( 'Erstkauf', 'Wiedereinstieg' ), '' ),
+			'signal' => bo_f_str( isset( $k['signal'] ) ? $k['signal'] : '', 8 ),
+			'schluss' => bo_f_num( isset( $k['schluss'] ) ? $k['schluss'] : null ),
+			'stop'   => bo_f_num( isset( $k['stop'] ) ? $k['stop'] : null ),
+			'risiko' => bo_f_num( isset( $k['risiko'] ) ? $k['risiko'] : null ),
+			'ziel_2r' => bo_f_num( isset( $k['ziel_2r'] ) ? $k['ziel_2r'] : null ),
+			'ziel_sma50' => bo_f_num( isset( $k['ziel_sma50'] ) ? $k['ziel_sma50'] : null ),
+			'ziel_linie' => bo_f_str( isset( $k['ziel_linie'] ) ? $k['ziel_linie'] : '', 8 ),
+			'crv'    => bo_f_num( isset( $k['crv'] ) ? $k['crv'] : null ),
+			'stage'  => bo_f_str( isset( $k['stage'] ) ? $k['stage'] : '', 12 ),
+			'exakt'  => bo_f_str( isset( $k['exakt'] ) ? $k['exakt'] : '', 12 ),
+		);
+	}
+	return $out;
+}
+
+add_shortcode( 'bo_trading', function () {
+	$f = bo_feed_get( 'trading' );
+	if ( ! $f ) {
+		return '<div class="bo-dash">' . bo_subnav( 'trading' ) . '<p class="bo-muted">Noch keine Auswertung eingespielt.</p></div>';
+	}
+	$d   = $f['data'];
+	$w   = $d['fenster'];
+	$out = '<div class="bo-dash">' . bo_subnav( 'trading' ) . bo_feed_meta_html( $f, 5, 'Weinstein Trading, Handelstag ' . date_i18n( 'd.m.Y', strtotime( $d['stand'] ) ) );
+	$out .= '<p class="bo-muted">Kurzfristige Trading-Spur nach dem Marktfenster, getrennt vom Investmentprozess. Berechnet nach US-Schluss auf Basis des Nasdaq 100.</p>';
+	$out .= '<section class="bo-card"><h3>Marktfenster: ' . esc_html( $w['status'] ) . '</h3><ul class="bo-list">';
+	foreach ( $d['gruende'] as $g ) {
+		$out .= '<li><span>' . esc_html( $g ) . '</span></li>';
+	}
+	$out .= '</ul>';
+	if ( null !== $w['n'] ) {
+		$out .= '<p class="bo-muted">Breite im Nasdaq 100 (' . (int) $w['n'] . ' Titel): ' . (int) $w['ueber50'] . ' über der 50-Tage-Linie, ' . (int) $w['ueber200'] . ' über der 200-Tage-Linie, ' . (int) $w['stage4'] . ' in Stage 4, ' . (int) $w['ausverkauf'] . ' überverkauft.</p>';
+	}
+	$out .= '</section>';
+	$out .= '<section class="bo-card"><h3>Kandidaten <span class="bo-muted">(' . count( $d['kandidaten'] ) . ')</span></h3>';
+	if ( ! in_array( $w['status'], array( 'OFFEN', 'WIEDEREINSTIEG' ), true ) ) {
+		$out .= '<p class="bo-muted">Das Marktfenster ist nicht offen: Die Liste dient nur der Beobachtung.</p>';
+	}
+	if ( $d['kandidaten'] ) {
+		$out .= '<div class="bo-table-wrap"><table class="bo-table"><thead><tr><th>Wert</th><th>Typ</th><th>Schluss</th><th>Stop</th><th>Risiko</th><th>Ziel 1 (2R)</th><th>Ziel 2 (Linie)</th><th>CRV</th></tr></thead><tbody>';
+		foreach ( $d['kandidaten'] as $k ) {
+			$out .= '<tr><td>' . esc_html( $k['name'] ? $k['name'] : $k['ticker'] ) . ' <span class="bo-muted">' . esc_html( $k['ticker'] ) . '</span><br><span class="bo-muted">' . esc_html( $k['stage'] ) . '</span></td><td>' . esc_html( $k['typ'] ) . ( 'Lauer' === $k['signal'] ? '<br><span class="bo-muted">Lauer</span>' : '' ) . '</td><td>' . bo_zahl( $k['schluss'] ) . '</td><td>' . bo_zahl( $k['stop'] ) . '</td><td>' . ( null !== $k['risiko'] ? bo_zahl( $k['risiko'], 1 ) . ' %' : '–' ) . '</td><td>' . bo_zahl( $k['ziel_2r'] ) . '</td><td>' . bo_zahl( $k['ziel_sma50'] ) . ' <span class="bo-muted">' . esc_html( $k['ziel_linie'] ) . '</span></td><td>' . ( null !== $k['crv'] ? bo_zahl( $k['crv'], 1 ) : '–' ) . '</td></tr>';
+		}
+		$out .= '</tbody></table></div>';
+	} else {
+		$out .= '<p class="bo-muted">Keine Kandidaten.</p>';
+	}
+	$out .= '</section>';
+	if ( $d['markt'] ) {
+		$out .= '<section class="bo-card"><h3>Markt- und Sektor-ETFs</h3><div class="bo-table-wrap"><table class="bo-table"><thead><tr><th>ETF</th><th>Schluss</th><th>Stage</th><th>RSI</th><th>zur 50-Tage-Linie</th><th>zur 200-Tage-Linie</th></tr></thead><tbody>';
+		foreach ( $d['markt'] as $m ) {
+			$out .= '<tr><td>' . esc_html( $m['ticker'] ) . '</td><td>' . bo_zahl( $m['schluss'] ) . '</td><td>' . esc_html( $m['stage'] ) . '</td><td>' . bo_zahl( $m['rsi'], 0 ) . '</td><td>' . ( null !== $m['abstand_sma50'] ? bo_zahl( $m['abstand_sma50'], 0 ) . ' %' : '–' ) . '</td><td>' . ( null !== $m['abstand_sma200'] ? bo_zahl( $m['abstand_sma200'], 0 ) . ' %' : '–' ) . '</td></tr>';
+		}
+		$out .= '</tbody></table></div></section>';
+	}
+	$out .= '<aside class="bo-disclaimer"><p>Ergebnis eines regelbasierten Screenings der Trading-Spur mit eigenen Festlegungen. Keine Kauf- oder Verkaufsempfehlung und keine Anlageberatung. Kurzfristige Trades bergen ein hohes Verlustrisiko; Stops und Ziele sind Rechenwerte.</p></aside>';
+	return $out . '</div>';
+} );
+
+add_shortcode( 'bo_tagesuebersicht', function () {
+	$out = '<div class="bo-dash">' . bo_subnav( 'uebersicht' );
+	$m   = bo_feed_get( 'marktampel' );
+	if ( $m ) {
+		list( $lvl, $txt ) = bo_marktfilter( $m['data'] );
+		$out .= '<div class="bo-filterbox bo-filterbox-' . esc_attr( $lvl ) . '"><strong>' . esc_html( $txt ) . '</strong></div>';
+	}
+	$karten = array();
+	if ( $m ) {
+		$h = $m['data']['horizonte'];
+		$karten[] = array( 'marktampel', 'Marktampel', 'wöchentlich', $m['updated'], 'Stand ' . date_i18n( 'd.m.Y', strtotime( $m['data']['datum'] ) ), 'Lang ' . bo_ampel_label( $h['langfristig']['stufe'] ) . ', mittel ' . bo_ampel_label( $h['mittelfristig']['stufe'] ) . ', kurz ' . bo_ampel_label( $h['kurzfristig']['stufe'] ), 7 );
+	} else {
+		$karten[] = array( 'marktampel', 'Marktampel', 'wöchentlich', 0, '', '', 7 );
+	}
+	$s = bo_feed_get( 's2' );
+	$karten[] = $s ? array( 'stage-2-top-50', 'Stage-2-Top-50', 'täglich', $s['updated'], 'Wochenschluss ' . date_i18n( 'd.m.Y', strtotime( $s['data']['woche'] ) ), count( $s['data']['rows'] ) . ' Titel, ' . count( $s['data']['ereignisse'] ) . ' Veränderungen', 5 ) : array( 'stage-2-top-50', 'Stage-2-Top-50', 'täglich', 0, '', '', 5 );
+	$r = bo_feed_get( 'radar' );
+	$karten[] = $r ? array( 'tagesradar', 'Tagesradar', 'täglich', $r['updated'], 'Handelstag ' . date_i18n( 'd.m.Y', strtotime( $r['data']['datum'] ) ), count( $r['data']['ausgeloest'] ) . ' ausgelöst, ' . count( $r['data']['lauer'] ) . ' Lauerpositionen', 5 ) : array( 'tagesradar', 'Tagesradar', 'täglich', 0, '', '', 5 );
+	$t = bo_feed_get( 'trading' );
+	$karten[] = $t ? array( 'trading', 'Trading', 'täglich', $t['updated'], 'Handelstag ' . date_i18n( 'd.m.Y', strtotime( $t['data']['stand'] ) ), 'Fenster ' . $t['data']['fenster']['status'] . ', ' . count( $t['data']['kandidaten'] ) . ' Kandidaten', 5 ) : array( 'trading', 'Trading', 'täglich', 0, '', '', 5 );
+	$out .= '<div class="bo-grid">';
+	foreach ( $karten as $k ) {
+		$alt  = $k[3] && ( time() - (int) $k[3] ) / DAY_IN_SECONDS > $k[6];
+		$out .= '<section class="bo-card"><h3><a href="' . esc_url( bo_page_url( $k[0] ) ) . '">' . esc_html( $k[1] ) . '</a></h3>';
+		if ( $k[3] ) {
+			$out .= '<p><strong>' . esc_html( $k[5] ) . '</strong></p><p class="bo-muted">' . esc_html( $k[4] ) . ' · ' . esc_html( $k[2] ) . '<br>aktualisiert ' . esc_html( wp_date( 'd.m.Y, H:i', (int) $k[3] ) ) . ' Uhr</p>';
+			if ( $alt ) {
+				$out .= '<div class="bo-notice bo-notice-err" role="alert">Nicht mehr aktuell.</div>';
+			}
+		} else {
+			$out .= '<p class="bo-muted">Noch keine Daten.</p>';
+		}
+		$out .= '<p><a href="' . esc_url( bo_page_url( $k[0] ) ) . '">Zur Auswertung</a></p></section>';
+	}
+	return $out . '</div></div>';
 } );

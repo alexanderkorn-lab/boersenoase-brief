@@ -83,6 +83,8 @@ function bo_page_defs() {
 		'marktampel'        => array( 'Marktampel', '[bo_marktampel_detail]', true ),
 		'stage-2-top-50'    => array( 'Stage-2-Top-50', '[bo_s2_top50]', true ),
 		'tagesradar'        => array( 'Tagesradar', '[bo_tagesradar]', true ),
+		'trading'           => array( 'Trading', '[bo_trading]', true ),
+		'uebersicht'        => array( 'Tagesübersicht', '[bo_tagesuebersicht]', true ),
 		'disclaimer'        => array( 'Disclaimer und Risikohinweise', '[bo_disclaimer]', false ),
 		'datenschutz-mitglieder' => array( 'Datenschutz Mitgliederbereich', '[bo_datenschutz_mitglieder]', false ),
 	);
@@ -105,7 +107,7 @@ function bo_create_pages() {
 			$ids[ $slug ] = $id;
 			if ( $def[2] ) {
 				update_post_meta( $id, '_bo_protected', 1 );
-				if ( in_array( $slug, array( 'investmentprozess', 'einzelwert-checks', 'stage-2-top-50', 'tagesradar' ), true ) ) {
+				if ( in_array( $slug, array( 'investmentprozess', 'einzelwert-checks', 'stage-2-top-50', 'tagesradar', 'trading', 'uebersicht' ), true ) ) {
 					update_post_meta( $id, '_bo_min_level', 2 );
 				}
 			}

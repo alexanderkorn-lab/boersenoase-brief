@@ -125,3 +125,26 @@ add_action( 'init', function () {
 	) );
 	update_option( 'bo_menu_radar', 1 );
 }, 40 );
+
+/* Seiten "Tagesübersicht" und "Trading" nachträglich ins bestehende Menü aufnehmen (einmalig) */
+add_action( 'init', function () {
+	if ( get_option( 'bo_menu_trading' ) ) {
+		return;
+	}
+	$menu = wp_get_nav_menu_object( 'Börsenoase Mitglieder' );
+	if ( ! $menu ) {
+		return;
+	}
+	foreach ( array( 'uebersicht', 'trading' ) as $slug ) {
+		$id = bo_page_id( $slug );
+		if ( $id ) {
+			wp_update_nav_menu_item( $menu->term_id, 0, array(
+				'menu-item-object-id' => $id,
+				'menu-item-object'    => 'page',
+				'menu-item-type'      => 'post_type',
+				'menu-item-status'    => 'publish',
+			) );
+		}
+	}
+	update_option( 'bo_menu_trading', 1 );
+}, 45 );

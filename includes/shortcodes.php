@@ -167,6 +167,8 @@ add_shortcode( 'bo_prozess_uebersicht', function () {
 		. '<li><a href="' . esc_url( bo_page_url( 'marktampel' ) ) . '"><span class="bo-li-title">Marktampel: Drei-Trend-Matrix und Survey</span></a><span class="bo-li-meta">wöchentlich</span></li>'
 		. '<li><a href="' . esc_url( bo_page_url( 'stage-2-top-50' ) ) . '"><span class="bo-li-title">Stage-2-Top-50: neue Ausbrüche nach Weinstein</span></a><span class="bo-li-meta">täglich</span></li>'
 		. '<li><a href="' . esc_url( bo_page_url( 'tagesradar' ) ) . '"><span class="bo-li-title">Tagesradar: Kaufpunkte und Lauerpositionen</span></a><span class="bo-li-meta">täglich</span></li>'
+		. '<li><a href="' . esc_url( bo_page_url( 'trading' ) ) . '"><span class="bo-li-title">Trading: Marktfenster und Bounce-Kandidaten</span></a><span class="bo-li-meta">täglich</span></li>'
+		. '<li><a href="' . esc_url( bo_page_url( 'uebersicht' ) ) . '"><span class="bo-li-title">Tagesübersicht aller Auswertungen</span></a><span class="bo-li-meta">täglich</span></li>'
 		. '</ul></section>';
 	foreach ( $terms as $t ) {
 		$q = new WP_Query( array(
