@@ -549,7 +549,7 @@ add_shortcode( 'bo_tagesradar', function () {
 		$out .= '</ul></section>';
 	}
 	if ( $d['kaufsignale']['zeilen'] ) {
-		$out .= '<section class="bo-card"><h3>Kaufsignale der Woche <span class="bo-muted">(Wochenschluss ' . esc_html( date_i18n( 'd.m.Y', strtotime( $d['kaufsignale']['woche'] ) ) ) . ')</span></h3><p class="bo-muted">Aktien aus Branchen mit grüner Ampel, Setup A+/A/F, Marktampel grün.</p><div class="bo-table-wrap"><table class="bo-table"><thead><tr><th>Wert</th><th>Branche</th><th>Setup</th><th>Kurs</th><th>Kauf-Trigger</th><th>Stop</th></tr></thead><tbody>';
+		$out .= '<section class="bo-card"><h3>Kaufsignale der Woche <span class="bo-muted">(Wochenschluss ' . esc_html( date_i18n( 'd.m.Y', strtotime( $d['kaufsignale']['woche'] ) ) ) . ')</span></h3><p class="bo-muted">Aktien aus Branchen mit grüner Ampel mit Setup A+/A/F. Ob daraus gekauft wird, entscheidet der Marktfilter oben.</p><div class="bo-table-wrap"><table class="bo-table"><thead><tr><th>Wert</th><th>Branche</th><th>Setup</th><th>Kurs</th><th>Kauf-Trigger</th><th>Stop</th></tr></thead><tbody>';
 		foreach ( $d['kaufsignale']['zeilen'] as $r ) {
 			$out .= '<tr><td>' . esc_html( $r['name'] ? $r['name'] : $r['symbol'] ) . ' <span class="bo-muted">' . esc_html( $r['symbol'] ) . '</span></td><td>' . esc_html( $r['gruppe'] ) . '</td><td>' . esc_html( $r['setup'] ) . '</td><td>' . bo_zahl( $r['kurs'] ) . '</td><td>' . bo_zahl( $r['trigger'] ) . '</td><td>' . bo_zahl( $r['stop'] ) . '</td></tr>';
 		}
