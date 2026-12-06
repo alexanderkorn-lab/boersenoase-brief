@@ -270,7 +270,7 @@ function bo_de( $v, $dec = 0 ) {
 }
 
 function bo_prognose_zaehlen( $calls, $tol ) {
-	$z = array( 'Treffer' => 0, 'knapp' => 0, 'Fehlschlag' => 0, 'n' => 0 );
+	$z = array( 'Treffer' => 0, 'knapp' => 0, 'Fehlschlag' => 0, 'uebergang' => 0, 'lang' => 0, 'n' => 0 );
 	foreach ( $calls as $c ) {
 		$s = $c['status'];
 		if ( 'Fehlschlag' === $s && isset( $c['verfehlt_pct'] ) && $c['verfehlt_pct'] <= $tol ) {
@@ -279,7 +279,11 @@ function bo_prognose_zaehlen( $calls, $tol ) {
 		if ( 'knapp' === $s && isset( $c['verfehlt_pct'] ) && $c['verfehlt_pct'] > $tol ) {
 			$s = 'Fehlschlag';
 		}
-		if ( isset( $z[ $s ] ) ) {
+		if ( 'Fehlschlag' === $s ) {
+			$z['Fehlschlag']++;
+			$z['n']++;
+			$z[ ( isset( $c['anpassung'] ) && 'lang' === $c['anpassung'] ) ? 'lang' : 'uebergang' ]++;
+		} elseif ( isset( $z[ $s ] ) ) {
 			$z[ $s ]++;
 			$z['n']++;
 		}
@@ -292,8 +296,8 @@ function bo_balken( $z, $label ) {
 	$w = 520;
 	$x = 0;
 	$o = '<div class="bo-bar"><div class="bo-bar-l"><strong>' . esc_html( $label ) . '</strong><span>' . (int) $z['n'] . ' Aussagen</span></div>';
-	$o .= '<svg viewBox="0 0 ' . $w . ' 26" role="img" aria-label="' . esc_attr( $label . ': ' . $z['Treffer'] . ' Treffer, ' . $z['knapp'] . ' knapp, ' . $z['Fehlschlag'] . ' Fehlschläge' ) . '" xmlns="http://www.w3.org/2000/svg">';
-	foreach ( array( 'Treffer' => '#4ade80', 'knapp' => '#f2c14e', 'Fehlschlag' => '#f0645a' ) as $k => $col ) {
+	$o .= '<svg viewBox="0 0 ' . $w . ' 26" role="img" aria-label="' . esc_attr( $label . ': ' . $z['Treffer'] . ' Treffer, ' . $z['knapp'] . ' knapp, ' . $z['uebergang'] . ' Übergangsphase bis 8 Wochen, ' . $z['lang'] . ' länger als 8 Wochen' ) . '" xmlns="http://www.w3.org/2000/svg">';
+	foreach ( array( 'Treffer' => '#4ade80', 'knapp' => '#a8e06a', 'uebergang' => '#f2c14e', 'lang' => '#e8924a' ) as $k => $col ) {
 		$bw = $z[ $k ] / $n * $w;
 		if ( $bw > 0 ) {
 			$o .= '<rect x="' . round( $x, 1 ) . '" y="0" width="' . round( max( 0, $bw - 2 ), 1 ) . '" height="26" rx="5" fill="' . $col . '" fill-opacity=".9"/>';
@@ -415,11 +419,11 @@ add_shortcode( 'bo_trefferquote', function () {
 	$o  = '<div class="bo-kpis">';
 	$o .= '<div class="bo-kpi"><strong>' . (int) $z['n'] . '</strong><span>geprüfte Kursaussagen zum S&amp;P 500</span></div>';
 	$o .= '<div class="bo-kpi"><strong>' . (int) $z['Treffer'] . '</strong><span>Treffer (' . $quote . ' Prozent)</span></div>';
-	$o .= '<div class="bo-kpi"><strong>' . (int) $z['knapp'] . '</strong><span>knapp verfehlt (bis 1,5 Prozent)</span></div>';
-	$o .= '<div class="bo-kpi"><strong>' . (int) $z['Fehlschlag'] . '</strong><span>Fehleinschätzungen</span></div>';
+	$o .= '<div class="bo-kpi"><strong>' . (int) ( $z['Treffer'] + $z['knapp'] + $z['uebergang'] ) . ' von ' . (int) $z['n'] . '</strong><span>Treffer, knapp oder innerhalb von 8 Wochen angepasst</span></div>';
+	$o .= '<div class="bo-kpi"><strong>' . (int) $z['lang'] . '</strong><span>Anpassung nach mehr als 8 Wochen (alle im Sommer 2025)</span></div>';
 	$o .= '</div>';
 	$o .= '<figure class="bo-fig bo-bars">' . bo_balken( $z, 'Alle' ) . bo_balken( $auf, 'Ziele nach oben' ) . bo_balken( $ab, 'Korrekturziele nach unten' ) . bo_balken( $zo, 'Zielzonen (8 Wochen)' ) . bo_balken( $zi, 'Kurs- und Jahresziele' );
-	$o .= '<figcaption><span class="bo-dot" style="background:#4ade80"></span> Treffer &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> knapp &nbsp; <span class="bo-dot" style="background:#f0645a"></span> Ziel verfehlt</figcaption></figure>';
+	$o .= '<figcaption><span class="bo-dot" style="background:#4ade80"></span> Treffer &nbsp; <span class="bo-dot" style="background:#a8e06a"></span> knapp (bis 1,5 Prozent) &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> Ziel nicht erreicht, Übergangsphase: innerhalb von 8 Wochen angepasst oder Szenario bestätigt &nbsp; <span class="bo-dot" style="background:#e8924a"></span> Ziel nicht erreicht, Anpassung nach mehr als 8 Wochen</figcaption></figure>';
 
 	// Befunde, ausschließlich aus den Daten abgeleitet
 	$abm = array();
@@ -526,6 +530,7 @@ add_shortcode( 'bo_trefferquote', function () {
 	$o .= '<li><strong>Stichprobe:</strong> Ich habe alle ' . ( isset( $d['berichte'] ) ? (int) $d['berichte'] : 480 ) . ' Wochenberichte seit 2019 nach Sätzen durchsucht, die den S&amp;P 500, eine Kursmarke und ein Ziel, eine Korrektur oder Unterstützung nennen. Daraus entstanden die ' . count( $calls ) . ' Aussagen. Sätze ohne Kursmarke, Aussagen zu anderen Märkten und reine Szenario-Beschreibungen sind nicht dabei. Es ist keine Vollerhebung.</li>';
 	$o .= '<li><strong>Prüfzeitraum:</strong> ab der Woche nach dem Bericht, 8 Wochen bei Zielzonen und Korrekturen, 26 Wochen bei Kurszielen, 52 Wochen bei Jahreszielen. Die Zeiträume stehen vorab fest.</li>';
 	$o .= '<li><strong>Treffer:</strong> Das Wochenhoch (bei Zielen nach oben) oder das Wochentief (bei Zielen nach unten) erreicht die Marke im Prüfzeitraum. Berührt ein Tief oder Hoch die Marke nur innerhalb der Woche, genügt das. Knapp ist, wer die Marke um höchstens 1,5 Prozent verfehlt.</li>';
+	$o .= '<li><strong>Übergangsphase:</strong> Hat der Markt mein Ziel nicht erreicht, ist das zunächst eine Übergangsphase. Gelb steht für Fälle, in denen ich die Einschätzung innerhalb von 8 Wochen angepasst habe oder das Szenario trotz verfehlter Marke trug (Details im Abschnitt zur Anpassungszeit). Orange ist ein Fall, in dem ich länger als 8 Wochen brauchte. Das ist keine Trefferquote, sondern eine zweite Kennzahl.</li>';
 	$o .= '<li><strong>Nicht gewertet:</strong> Aussagen, deren Bedingung ich selbst genannt hatte (zum Beispiel „solange 4.700 hält“) und die vorher gebrochen wurde, sowie Aussagen, deren Auslöser nie eintrat. Sie stehen in der Tabelle. Wiederholungen derselben Marke im Folgebericht zählen einmal.</li>';
 	$o .= '<li><strong>Daten:</strong> S&amp;P 500, Wochenkerzen aus TradingView (Stand ' . esc_html( isset( $d['stand'] ) ? date_i18n( 'd.m.Y', strtotime( $d['stand'] ) ) : '' ) . '). Intraday-Extremwerte sind in den Wochenhochs und -tiefs enthalten.</li>';
 	$o .= '<li><strong>Grenzen:</strong> Die Quote sagt nichts über die Wertentwicklung meiner Portfolios, denn Entscheidungen hängen an Stops, Szenarien und Positionsgrößen, nicht an einzelnen Zielmarken. Es fehlt ein Vergleichsmaßstab (zum Beispiel zufällig gesetzte Marken). Die Wertentwicklung der Vergangenheit ist kein verlässlicher Indikator für die Zukunft. Keine Anlageberatung.</li>';

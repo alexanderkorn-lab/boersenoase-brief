@@ -28,7 +28,8 @@
    "iso": "2020-03-22",
    "verfehlt_pct": 2.0,
    "extrem_datum": "23.03.2020",
-   "extrem": 2191.86
+   "extrem": 2191.86,
+   "anpassung": "uebergang"
   },
   {
    "id": "c03",
@@ -42,7 +43,8 @@
    "iso": "2020-03-22",
    "verfehlt_pct": 21.8,
    "extrem_datum": "23.03.2020",
-   "extrem": 2191.86
+   "extrem": 2191.86,
+   "anpassung": "uebergang"
   },
   {
    "id": "c04",
@@ -56,7 +58,8 @@
    "iso": "2020-08-01",
    "verfehlt_pct": 5.6,
    "extrem_datum": "21.09.2020",
-   "extrem": 3209.45
+   "extrem": 3209.45,
+   "anpassung": "uebergang"
   },
   {
    "id": "c05",
@@ -70,7 +73,8 @@
    "iso": "2020-09-20",
    "verfehlt_pct": 1.9,
    "extrem_datum": "21.09.2020",
-   "extrem": 3209.45
+   "extrem": 3209.45,
+   "anpassung": "uebergang"
   },
   {
    "id": "c06",
@@ -126,7 +130,8 @@
    "spaeter_wochen": 141,
    "spaeter": "13.05.2024",
    "extrem_datum": "03.01.2022",
-   "extrem": 4818.62
+   "extrem": 4818.62,
+   "anpassung": "uebergang"
   },
   {
    "id": "c10",
@@ -181,7 +186,8 @@
    "iso": "2022-09-25",
    "verfehlt_pct": 14.3,
    "extrem_datum": "10.10.2022",
-   "extrem": 3491.58
+   "extrem": 3491.58,
+   "anpassung": "uebergang"
   },
   {
    "id": "c14",
@@ -206,7 +212,8 @@
    "iso": "2022-12-18",
    "verfehlt_pct": 3.1,
    "extrem_datum": "19.12.2022",
-   "extrem": 3764.49
+   "extrem": 3764.49,
+   "anpassung": "uebergang"
   },
   {
    "id": "c16",
@@ -222,7 +229,8 @@
    "spaeter_wochen": 17,
    "spaeter": "05.06.2023",
    "extrem_datum": "13.02.2023",
-   "extrem": 4159.77
+   "extrem": 4159.77,
+   "anpassung": "uebergang"
   },
   {
    "id": "c17",
@@ -238,7 +246,8 @@
    "spaeter_wochen": 15,
    "spaeter": "02.10.2023",
    "extrem_datum": "26.06.2023",
-   "extrem": 4328.08
+   "extrem": 4328.08,
+   "anpassung": "uebergang"
   },
   {
    "id": "c18",
@@ -354,7 +363,8 @@
    "spaeter_wochen": 24,
    "spaeter": "10.03.2025",
    "extrem_datum": "30.09.2024",
-   "extrem": 5674
+   "extrem": 5674,
+   "anpassung": "uebergang"
   },
   {
    "id": "c26",
@@ -370,7 +380,8 @@
    "spaeter_wochen": 34,
    "spaeter": "15.09.2025",
    "extrem_datum": "21.07.2025",
-   "extrem": 6395.82
+   "extrem": 6395.82,
+   "anpassung": "uebergang"
   },
   {
    "id": "c27",
@@ -398,7 +409,8 @@
    "iso": "2025-06-22",
    "verfehlt_pct": 4.3,
    "extrem_datum": "23.06.2025",
-   "extrem": 5943.23
+   "extrem": 5943.23,
+   "anpassung": "lang"
   },
   {
    "id": "c29",
@@ -412,7 +424,8 @@
    "iso": "2025-07-06",
    "verfehlt_pct": 3.4,
    "extrem_datum": "07.07.2025",
-   "extrem": 6201
+   "extrem": 6201,
+   "anpassung": "lang"
   },
   {
    "id": "c30",
@@ -426,7 +439,8 @@
    "iso": "2025-09-06",
    "verfehlt_pct": 8.1,
    "extrem_datum": "08.09.2025",
-   "extrem": 6483.08
+   "extrem": 6483.08,
+   "anpassung": "lang"
   },
   {
    "id": "c32",
@@ -454,7 +468,8 @@
    "iso": "2026-02-26",
    "verfehlt_pct": 1.9,
    "extrem_datum": "30.03.2026",
-   "extrem": 6316.91
+   "extrem": 6316.91,
+   "anpassung": "uebergang"
   },
   {
    "id": "c34",
@@ -468,7 +483,8 @@
    "iso": "2026-03-22",
    "verfehlt_pct": 5.3,
    "extrem_datum": "30.03.2026",
-   "extrem": 6316.91
+   "extrem": 6316.91,
+   "anpassung": "uebergang"
   },
   {
    "id": "c35",
