@@ -92,7 +92,7 @@ function bo_create_menu() {
 	if ( is_wp_error( $menu_id ) ) {
 		return;
 	}
-	foreach ( array( 'start', 'newsletter', 'investmentprozess', 'marktampel', 'stage-2-top-50', 'einzelwert-checks', 'mitglieder' ) as $slug ) {
+	foreach ( array( 'start', 'newsletter', 'investmentprozess', 'marktampel', 'stage-2-top-50', 'tagesradar', 'einzelwert-checks', 'mitglieder' ) as $slug ) {
 		$id = bo_page_id( $slug );
 		if ( $id ) {
 			wp_update_nav_menu_item( $menu_id, 0, array(
@@ -106,3 +106,22 @@ function bo_create_menu() {
 	update_option( 'bo_menu_created', 1 );
 }
 add_action( 'init', 'bo_create_menu', 30 );
+
+/* Seite "Tagesradar" nachträglich ins bestehende Menü aufnehmen (einmalig) */
+add_action( 'init', function () {
+	if ( get_option( 'bo_menu_radar' ) ) {
+		return;
+	}
+	$menu = wp_get_nav_menu_object( 'Börsenoase Mitglieder' );
+	$id   = bo_page_id( 'tagesradar' );
+	if ( ! $menu || ! $id ) {
+		return;
+	}
+	wp_update_nav_menu_item( $menu->term_id, 0, array(
+		'menu-item-object-id' => $id,
+		'menu-item-object'    => 'page',
+		'menu-item-type'      => 'post_type',
+		'menu-item-status'    => 'publish',
+	) );
+	update_option( 'bo_menu_radar', 1 );
+}, 40 );

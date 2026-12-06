@@ -81,7 +81,7 @@ function bo_pull_run() {
 		return;
 	}
 	$status = array( 'zeit' => time(), 'dateien' => array() );
-	$map    = array( 'marktampel.json' => 'marktampel', 's2.json' => 's2', 'dokumente.json' => 'dokumente' );
+	$map    = array( 'marktampel.json' => 'marktampel', 's2.json' => 's2', 'dokumente.json' => 'dokumente', 'radar.json' => 'radar' );
 	foreach ( $map as $file => $key ) {
 		$r = bo_pull_file( $file );
 		if ( 'ok' !== $r['status'] ) {
@@ -98,7 +98,7 @@ function bo_pull_run() {
 			$res = bo_docs_import( $data );
 			$status['dateien'][ $file ] = is_wp_error( $res ) ? array( 'fehler', $res->get_error_message() ) : array( 'ok', $res );
 		} else {
-			$clean = ( 'marktampel' === $key ) ? bo_feed_clean_marktampel( $data ) : bo_feed_clean_s2( $data );
+			$clean = ( 'marktampel' === $key ) ? bo_feed_clean_marktampel( $data ) : ( 'radar' === $key ? bo_feed_clean_radar( $data ) : bo_feed_clean_s2( $data ) );
 			if ( is_wp_error( $clean ) ) {
 				// Letzten gültigen Stand behalten und erneut versuchen.
 				$status['dateien'][ $file ] = array( 'fehler', 'Daten abgelehnt: ' . $clean->get_error_message() );
