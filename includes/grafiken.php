@@ -368,29 +368,35 @@ function bo_chart_geschichte( $g ) {
 
 
 function bo_chart_episoden( $eps, $avg ) {
-	$w = 640; $row = 34; $left = 250; $pr = 60; $h = 26 + count( $eps ) * $row + 22;
-	$max = 100;
+	$w = 700; $row = 34; $left = 240; $pr = 190; $h = 34 + count( $eps ) * $row + 14;
+	$max = 100; $colx = 600;
 	$xs  = function ( $t ) use ( $w, $left, $pr, $max ) {
 		return $left + min( $t, $max ) / $max * ( $w - $left - $pr );
 	};
 	$font = ' font-family="system-ui,sans-serif"';
-	$o = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Tage von der Einschätzung bis zur Anpassung je Episode" xmlns="http://www.w3.org/2000/svg">';
+	$o = '<svg viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="Tage von der Einschätzung bis zur Anpassung je Episode und Richtungswechsel" xmlns="http://www.w3.org/2000/svg">';
 	$xa = round( $xs( $avg ), 1 );
-	$o .= '<line x1="' . $xa . '" x2="' . $xa . '" y1="14" y2="' . ( $h - 20 ) . '" stroke="#ffffff" stroke-dasharray="4 4" stroke-opacity=".6"/>';
-	$o .= '<text x="' . $xa . '" y="10" text-anchor="middle" font-size="11" fill="#d3dbd8"' . $font . '>Durchschnitt ' . round( $avg ) . ' Tage</text>';
+	$x8 = round( $xs( 56 ), 1 );
+	$o .= '<line x1="' . $xa . '" x2="' . $xa . '" y1="22" y2="' . ( $h - 8 ) . '" stroke="#ffffff" stroke-dasharray="4 4" stroke-opacity=".55"/>';
+	$o .= '<text x="' . $xa . '" y="14" text-anchor="middle" font-size="11" fill="#d3dbd8"' . $font . '>Ø ' . round( $avg ) . ' Tage</text>';
+	$o .= '<line x1="' . $x8 . '" x2="' . $x8 . '" y1="22" y2="' . ( $h - 8 ) . '" stroke="#f2c14e" stroke-dasharray="4 4" stroke-opacity=".7"/>';
+	$o .= '<text x="' . $x8 . '" y="14" text-anchor="middle" font-size="11" fill="#f2c14e"' . $font . '>8 Wochen</text>';
+	$o .= '<text x="' . $colx . '" y="14" font-size="11" fill="#d3dbd8"' . $font . '>Richtungswechsel</text>';
 	foreach ( $eps as $i => $e ) {
-		$y   = 26 + $i * $row;
-		$bw  = max( 4, $xs( $e['tage'] ) - $left );
-		if ( ! empty( $e['direkt'] ) ) {
+		$y  = 30 + $i * $row;
+		$bw = max( 4, $xs( $e['tage'] ) - $left );
+		if ( $e['tage'] <= $avg ) {
 			$col = '#4ade80';
-		} elseif ( $e['tage'] <= $avg ) {
+		} elseif ( $e['tage'] <= 56 ) {
 			$col = '#f2c14e';
 		} else {
 			$col = '#e8924a';
 		}
+		$ok = ! empty( $e['direkt'] );
 		$o .= '<text x="' . ( $left - 10 ) . '" y="' . ( $y + 16 ) . '" text-anchor="end" font-size="12" fill="#d3dbd8"' . $font . '>' . esc_html( $e['titel'] ) . '</text>';
 		$o .= '<rect x="' . $left . '" y="' . $y . '" width="' . round( $bw, 1 ) . '" height="22" rx="5" fill="' . $col . '" fill-opacity=".9"/>';
 		$o .= '<text x="' . round( $left + $bw + 8, 1 ) . '" y="' . ( $y + 16 ) . '" font-size="12" fill="#fff"' . $font . '>' . (int) $e['tage'] . ' Tage</text>';
+		$o .= '<text x="' . $colx . '" y="' . ( $y + 16 ) . '" font-size="12" fill="' . ( $ok ? '#4ade80' : '#93979a' ) . '"' . $font . '>' . esc_html( isset( $e['richtung_text'] ) ? $e['richtung_text'] : '' ) . '</text>';
 	}
 	return $o . '</svg>';
 }
@@ -470,7 +476,7 @@ add_shortcode( 'bo_trefferquote', function () {
 		$o  .= '<h2>Wie schnell ich meine Einschätzung anpasse</h2>';
 		$o  .= '<p>Der Markt entwickelt sich manchmal anders, als ich erwarte. Das ist eine Übergangsphase, bis ich die Einschätzung geändert habe. Gemessen wird die Zeit vom Bericht mit der Einschätzung bis zum Bericht, in dem ich sie geändert habe, und ob ich dabei direkt in die Richtung gewechselt bin, in die sich der Markt danach bewegte.</p>';
 		$o  .= '<div class="bo-kpis"><div class="bo-kpi"><strong>' . (int) $n . '</strong><span>Episoden mit Anpassung</span></div><div class="bo-kpi"><strong>' . (int) $dir . ' von ' . (int) $n . '</strong><span>direkt in die richtige Richtung gewechselt</span></div><div class="bo-kpi"><strong>' . bo_de( $avg ) . '</strong><span>Tage im Durchschnitt bis zur Anpassung (Median ' . bo_de( $med ) . ')</span></div><div class="bo-kpi"><strong>' . (int) max( $tage ) . '</strong><span>Tage im längsten Fall</span></div></div>';
-		$o  .= '<figure class="bo-fig">' . bo_chart_episoden( $d['episoden'], $avg ) . '<figcaption><span class="bo-dot" style="background:#4ade80"></span> direkt in die richtige Richtung gewechselt &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> Übergangsphase, innerhalb des Durchschnitts angepasst &nbsp; <span class="bo-dot" style="background:#e8924a"></span> Übergangsphase, länger als der Durchschnitt<br>' . esc_html( isset( $d['episoden_regel'] ) ? $d['episoden_regel'] : '' ) . '</figcaption></figure>';
+		$o  .= '<figure class="bo-fig">' . bo_chart_episoden( $d['episoden'], $avg ) . '<figcaption><span class="bo-dot" style="background:#4ade80"></span> innerhalb des Durchschnitts angepasst &nbsp; <span class="bo-dot" style="background:#f2c14e"></span> Übergangsphase, länger als der Durchschnitt, bis 8 Wochen &nbsp; <span class="bo-dot" style="background:#e8924a"></span> länger als 8 Wochen<br>' . esc_html( isset( $d['episoden_regel'] ) ? $d['episoden_regel'] : '' ) . '</figcaption></figure>';
 		if ( ! empty( $d['szenarien_ohne_korrektur'] ) ) {
 			$o .= '<div class="bo-finds"><h3>Fälle ohne Korrekturbedarf</h3><p>Nicht jede verfehlte Marke war eine Fehleinschätzung der Richtung. Diese vier Fälle sind nicht in der Zeitauswertung.</p><ul>';
 			foreach ( $d['szenarien_ohne_korrektur'] as $x ) {

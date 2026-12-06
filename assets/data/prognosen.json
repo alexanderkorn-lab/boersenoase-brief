@@ -837,7 +837,8 @@
    "bis": "26.03.2020",
    "tage": 4,
    "beleg": "Bericht 26.03.2020 „Lessons learned“",
-   "direkt": false
+   "direkt": false,
+   "richtung_text": "zuerst neutral"
   },
   {
    "titel": "Konsolidierung Sommer 2020",
@@ -845,7 +846,8 @@
    "bis": "29.08.2020",
    "tage": 28,
    "beleg": "Berichtstitel 29.08.2020 „Starkes Kaufsignal S&P500“",
-   "direkt": false
+   "direkt": false,
+   "richtung_text": "zunächst dagegen"
   },
   {
    "titel": "Zwischenziel 5.310",
@@ -853,7 +855,8 @@
    "bis": "23.01.2022",
    "tage": 20,
    "beleg": "Gemessen ab der Woche des Bruchs unter 4.700 bis zum Verkaufssignal 23.01.2022",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   },
   {
    "titel": "Herbst 2022: Ziel 3.054",
@@ -861,7 +864,8 @@
    "bis": "01.10.2022",
    "tage": 6,
    "beleg": "Bericht 01.10.2022",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   },
   {
    "titel": "Dezember 2022: Ziel 3.650",
@@ -869,7 +873,8 @@
    "bis": "21.01.2023",
    "tage": 34,
    "beleg": "Bericht 21.01.2023",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   },
   {
    "titel": "Februar 2023: Ziel 4.300",
@@ -877,7 +882,8 @@
    "bis": "19.02.2023",
    "tage": 9,
    "beleg": "Bericht 19.02.2023, Korrekturziel 3.900",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   },
   {
    "titel": "Januar 2025: Ziel 6.631",
@@ -885,7 +891,8 @@
    "bis": "01.03.2025",
    "tage": 34,
    "beleg": "Bericht 01.03.2025, Test der Unterseite",
-   "direkt": false
+   "direkt": false,
+   "richtung_text": "zunächst dagegen"
   },
   {
    "titel": "Sommer 2025: Korrektur erwartet",
@@ -893,7 +900,8 @@
    "bis": "21.09.2025",
    "tage": 91,
    "beleg": "Bericht 21.09.2025 „Weiter positiv“",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   },
   {
    "titel": "Frühjahr 2026: Ziel 6.000",
@@ -901,7 +909,8 @@
    "bis": "03.04.2026",
    "tage": 12,
    "beleg": "Bericht 03.04.2026, Ziel 6.800",
-   "direkt": true
+   "direkt": true,
+   "richtung_text": "direkt ✓"
   }
  ],
  "szenarien_ohne_korrektur": [
@@ -922,5 +931,5 @@
    "text": "Korrekturziel 6.200, Tief 6.317 (1,9 Prozent darüber). Die Korrektur kam, die Kasse stieg bis März auf 55 Prozent."
   }
  ],
- "episoden_regel": "Direkt richtig gewechselt: In den 8 Wochen nach dem Bericht mit der Anpassung war die größte Kursbewegung (Wochenhoch oder Wochentief gegenüber dem Wochenschluss der Anpassungswoche) in die neue Richtung größer als die dagegen. Beim Corona-Crash wechselte ich zuerst auf neutral."
+ "episoden_regel": "Farbe = Zeit bis zur Anpassung. Richtung: „direkt“ heißt, in den 8 Wochen nach dem Bericht mit der Anpassung war die größte Kursbewegung (Wochenhoch oder Wochentief gegenüber dem Wochenschluss der Anpassungswoche) in die neue Richtung größer als die dagegen."
 }
